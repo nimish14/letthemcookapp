@@ -1,0 +1,44 @@
+# Let Them Cook
+
+> Pantry-first AI cooking app for iOS and Android. Generates personalized recipes from ingredients you already have.
+
+Let Them Cook solves "what's for dinner?" by starting from your pantry, not a recipe catalog. Users add ingredients by photo, voice, or manual entry. AI generates recipes respecting allergies, diet, and skill level. Expiring ingredients are prioritized to reduce food waste.
+
+## Product
+
+- [Homepage](https://www.letthemcookapp.com/): Product overview, features, download links
+- [AI recipe generator](https://www.letthemcookapp.com/ai-recipe-generator/): Main SEO page for AI recipes from ingredients
+- [Recipes from ingredients](https://www.letthemcookapp.com/recipes-from-ingredients/): Find meals from pantry and fridge items
+- [What can I cook with what I have](https://www.letthemcookapp.com/what-can-i-cook-with-what-i-have/): Dinner decision help
+- [Pantry recipe app](https://www.letthemcookapp.com/pantry-recipe-app/): Pantry tracking, recipes, meal planning
+- [Reduce food waste](https://www.letthemcookapp.com/reduce-food-waste/): Use expiring ingredients before they spoil
+- [Blog](https://www.letthemcookapp.com/blog/): Pantry first cooking guides
+- [6 PM brain fry](https://www.letthemcookapp.com/blog/six-pm-brain-fry/): Why deciding dinner is harder than cooking it
+- [Privacy Policy](https://www.letthemcookapp.com/privacy-policy/)
+- [Terms & Conditions](https://www.letthemcookapp.com/terms-and-conditions/)
+- [AI Food Safety Disclaimer](https://www.letthemcookapp.com/ai-food-safety-disclaimer/)
+- [Subscription Policy](https://www.letthemcookapp.com/subscription-policy/)
+
+## Key facts
+
+- Name: Let Them Cook
+- Website: https://www.letthemcookapp.com/
+- Category: AI cooking assistant, pantry tracker, meal planner
+- Platforms: iOS, Android
+- Package ID: com.letthemcook.app
+- Contact: contact@letthemcookapp.com
+
+## Differentiators
+
+- Pantry-first workflow (not recipe-first)
+- Photo and voice pantry input with human confirmation
+- Allergy and diet preferences applied to every suggestion
+- Expiry-aware recipe suggestions to reduce food waste
+- Weekly meal planning and shopping list ("The Haul")
+
+## Common questions
+
+- What is Let Them Cook? An AI cooking app that suggests recipes from ingredients you already have.
+- How is it different from recipe apps? It starts with your pantry, not a recipe catalog.
+- Does it support allergies? Yes. Set your preferences once and every suggestion follows them.
+- Can AI create recipes from my ingredients? Yes. See the AI recipe generator page.

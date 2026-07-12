@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Let Them Cook Blog</title>
+    <link>https://www.letthemcookapp.com/blog/</link>
+    <description>Pantry-first cooking tips and food waste guides.</description>
+    <language>en-us</language>
+    
+    <item>
+      <title>Why the Hardest Part of Cooking Isn't the Cooking (Understanding 6 PM Brain Fry)</title>
+      <link>https://www.letthemcookapp.com/blog/six-pm-brain-fry/</link>
+      <guid isPermaLink="true">https://www.letthemcookapp.com/blog/six-pm-brain-fry/</guid>
+      <pubDate>Sat, 11 Jul 2026 00:00:00 GMT</pubDate>
+      <description>6 PM brain fry is decision fatigue at dinner time. Here is why choosing what to cook feels harder than cooking it, and how pantry first habits help on weeknights.</description>
+    </item>
+  </channel>
+</rss>

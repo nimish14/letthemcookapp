@@ -1,0 +1,17 @@
+{
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/ai-recipe-from-ingredients",
+      "destination": "/ai-recipe-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-recipe-from-ingredients/",
+      "destination": "/ai-recipe-generator/",
+      "permanent": true
+    }
+  ]
+}
