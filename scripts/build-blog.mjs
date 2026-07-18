@@ -193,6 +193,7 @@ function pageShell({ title, description, canonical, schema, body, depth = 1, ogI
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">${keywordsTag}
   <link rel="canonical" href="${canonical}">
+  <link rel="alternate" hreflang="en" href="${canonical}">
   <meta property="og:type" content="${ogType}">
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
@@ -292,6 +293,7 @@ async function loadPosts() {
     posts.push({
       slug,
       title: data.title,
+      seoTitle: data.seoTitle || data.title,
       description: data.description,
       datePublished,
       dateModified,
@@ -357,7 +359,7 @@ async function writePostPage(post) {
   </main>`;
 
   const page = pageShell({
-    title: `${post.title} — Let Them Cook Blog`,
+    title: post.seoTitle,
     description: post.description,
     canonical,
     schema: blogPostingSchema(post),
@@ -507,7 +509,11 @@ async function writeFeed(posts) {
 
 async function updateSitemap(posts) {
   let sitemap = await fs.readFile(SITEMAP_PATH, 'utf8');
-  sitemap = sitemap.replace(/\s*<url>\s*<loc>https:\/\/www\.letthemcookapp\.com\/blog\/[\s\S]*?<\/urlset>/, '\n</urlset>');
+  // Remove only blog URL entries so non-blog routes after /blog/ are preserved.
+  sitemap = sitemap.replace(
+    /\s*<url>\s*<loc>https:\/\/www\.letthemcookapp\.com\/blog\/(?:[^<]*)<\/loc>[\s\S]*?<\/url>/g,
+    ''
+  );
 
   const blogUrls = [
     `  <url>
@@ -532,7 +538,7 @@ async function updateSitemap(posts) {
     ),
   ].join('\n');
 
-  sitemap = sitemap.replace('</urlset>', `${blogUrls}\n</urlset>`);
+  sitemap = sitemap.replace(/\s*<\/urlset>\s*$/, `\n${blogUrls}\n</urlset>\n`);
   await fs.writeFile(SITEMAP_PATH, sitemap, 'utf8');
 }
 

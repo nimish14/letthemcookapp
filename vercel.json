@@ -12,6 +12,26 @@
       "source": "/ai-recipe-from-ingredients/",
       "destination": "/ai-recipe-generator/",
       "permanent": true
+    },
+    {
+      "source": "/recipes-from-ingredients",
+      "destination": "/ai-recipe-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/recipes-from-ingredients/",
+      "destination": "/ai-recipe-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/pantry-recipe-app",
+      "destination": "/ai-recipe-generator/",
+      "permanent": true
+    },
+    {
+      "source": "/pantry-recipe-app/",
+      "destination": "/ai-recipe-generator/",
+      "permanent": true
     }
   ]
 }
