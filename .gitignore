@@ -1,4 +1,26 @@
+# Vercel / local env
 .vercel
-.env*
+.env
+.env.*
+!.env.example
+
+# Dependencies & local tooling
 node_modules/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local drafts / previews
 _preview/
+
+# Secrets & credentials
+*.pem
+*.p12
+*.pfx
+*.key
+*credentials*
+*secret*
+!.gitignore
