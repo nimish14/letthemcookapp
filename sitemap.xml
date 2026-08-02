@@ -92,15 +92,21 @@
   </url>
   <url>
     <loc>https://www.letthemcookapp.com/blog/</loc>
-    <lastmod>2026-07-18</lastmod>
+    <lastmod>2026-08-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.letthemcookapp.com/blog/subscribe/</loc>
-    <lastmod>2026-07-18</lastmod>
+    <lastmod>2026-08-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.letthemcookapp.com/blog/why-recipe-apps-show-meals-you-will-never-cook/</loc>
+    <lastmod>2026-08-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.letthemcookapp.com/blog/cook-from-random-fridge/</loc>
