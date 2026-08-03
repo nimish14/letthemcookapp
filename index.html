@@ -6,6 +6,7 @@
   <title>Let Them Cook | Recipes That Fit Your Kitchen</title>
   <meta name="description" content="Let Them Cook uses what you have at home, your dietary needs, tastes, time, skill and appliances to suggest meals that make sense for tonight.">
   <meta name="keywords" content="Let Them Cook, personalised recipes, pantry recipes, dinner ideas, meal planner, food waste, AI cooking app, recipes from ingredients">
+  <meta name="author" content="Let Them Cook team">
   <link rel="canonical" href="https://www.letthemcookapp.com/">
   <link rel="alternate" hreflang="en" href="https://www.letthemcookapp.com/">
   <link rel="icon" href="https://www.letthemcookapp.com/assets/ltc-logo.png" type="image/png">
@@ -39,6 +40,12 @@
         "logo": "https://www.letthemcookapp.com/assets/ltc-logo.png",
         "email": "contact@letthemcookapp.com",
         "description": "Let Them Cook is a personalised cooking app that uses your pantry, dietary needs, tastes, cooking skill, appliances and available time to suggest meals that suit your kitchen.",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "contact@letthemcookapp.com",
+          "availableLanguage": ["English"]
+        },
         "sameAs": [
           "https://www.linkedin.com/company/let-them-cook",
           "https://www.instagram.com/letthemcookapp/"
@@ -48,9 +55,25 @@
         "@type": "MobileApplication",
         "@id": "https://www.letthemcookapp.com/#app",
         "name": "Let Them Cook",
+        "url": "https://www.letthemcookapp.com/",
         "operatingSystem": "iOS, Android",
-        "applicationCategory": "Food & Drink",
+        "applicationCategory": "LifestyleApplication",
+        "applicationSubCategory": "Food and cooking",
+        "isAccessibleForFree": true,
         "description": "A personalised cooking assistant that uses ingredients added by photo, voice or typing, along with your dietary needs, tastes, time, appliances and skill, to suggest suitable meals.",
+        "featureList": [
+          "Ingredient entry by typing, photo, or voice",
+          "Personalised recipe recommendations",
+          "Dietary preference, allergy, and dislike filtering",
+          "Weekly meal planning",
+          "Pantry-aware shopping lists",
+          "Expiry-aware food waste reduction",
+          "In-recipe cooking assistance"
+        ],
+        "audience": {
+          "@type": "Audience",
+          "audienceType": "Busy professionals, couples, solo cooks, and home cooks"
+        },
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "publisher": { "@id": "https://www.letthemcookapp.com/#organization" }
       },
@@ -62,7 +85,20 @@
         "publisher": { "@id": "https://www.letthemcookapp.com/#organization" }
       },
       {
+        "@type": "WebPage",
+        "@id": "https://www.letthemcookapp.com/#webpage",
+        "url": "https://www.letthemcookapp.com/",
+        "name": "Let Them Cook | Recipes That Fit Your Kitchen",
+        "description": "Let Them Cook uses what you have at home, your dietary needs, tastes, time, skill and appliances to suggest meals that make sense for tonight.",
+        "inLanguage": "en",
+        "dateModified": "2026-08-03",
+        "isPartOf": { "@id": "https://www.letthemcookapp.com/#website" },
+        "about": { "@id": "https://www.letthemcookapp.com/#app" },
+        "mainEntity": { "@id": "https://www.letthemcookapp.com/#app" }
+      },
+      {
         "@type": "FAQPage",
+        "@id": "https://www.letthemcookapp.com/#faq",
         "mainEntity": [
           {
             "@type": "Question",
@@ -74,7 +110,7 @@
           },
           {
             "@type": "Question",
-            "name": "How is Let Them Cook different from other recipe apps?",
+            "name": "How is it different from other recipe apps?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Many cooking apps begin with a recipe you have already found. Let Them Cook begins with your kitchen and preferences, then shows a smaller set of meals that are practical for you to cook."
@@ -82,7 +118,7 @@
           },
           {
             "@type": "Question",
-            "name": "Does Let Them Cook support allergies and dietary needs?",
+            "name": "Does it support allergies and dietary needs?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "You can save allergies and dietary preferences so they are used to filter suggestions. Because recipes and product labels can vary, always review ingredients, packaging, and preparation conditions before cooking."
@@ -90,15 +126,15 @@
           },
           {
             "@type": "Question",
-            "name": "How do I add ingredients to my pantry?",
+            "name": "How do I add ingredients?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Type ingredients in, snap a photo of your groceries, or say them out loud. You review everything before it is saved."
+              "text": "Type them in, snap a photo of your groceries, or say them out loud. You review everything before it is saved."
             }
           },
           {
             "@type": "Question",
-            "name": "How does Let Them Cook help reduce food waste?",
+            "name": "How does it help reduce food waste?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "It keeps expiry dates visible and can prioritise meals that use ingredients before they are likely to go off."

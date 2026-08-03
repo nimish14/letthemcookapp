@@ -56,6 +56,7 @@ function postSchema(post) {
     datePublished: post.datePublished,
     dateModified: post.dateModified,
     inLanguage: 'en-US',
+    isAccessibleForFree: true,
     articleSection: post.section || 'Cooking psychology',
     keywords: post.tags?.join(', '),
     author: {
@@ -192,6 +193,7 @@ function pageShell({ title, description, canonical, schema, body, depth = 1, ogI
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">${keywordsTag}
+  <meta name="author" content="Let Them Cook team">
   <link rel="canonical" href="${canonical}">
   <link rel="alternate" hreflang="en" href="${canonical}">
   <meta property="og:type" content="${ogType}">
@@ -338,7 +340,14 @@ async function writePostPage(post) {
           <h1 id="post-title">${escapeHtml(post.title)}</h1>
         </div>
         <p class="blog-meta">
+          <span>By Let Them Cook team</span>
+          <span aria-hidden="true">·</span>
           <time datetime="${post.datePublished}">${formatDate(post.datePublished)}</time>
+          ${
+            post.dateModified !== post.datePublished
+              ? `<span aria-hidden="true">·</span><span>Updated <time datetime="${post.dateModified}">${formatDate(post.dateModified)}</time></span>`
+              : ''
+          }
           ${post.tags.length ? `<ul class="blog-tags" aria-label="Tags">${tags}</ul>` : ''}
         </p>
       </div>

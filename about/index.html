@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>About Let Them Cook | Pantry-First AI Cooking App</title>
   <meta name="description" content="Learn how Let Them Cook turns pantry and fridge ingredients into practical recipes, meal plans, and shopping lists with less food waste.">
+  <meta name="author" content="Let Them Cook team">
   <link rel="canonical" href="https://www.letthemcookapp.com/about/">
   <link rel="alternate" hreflang="en" href="https://www.letthemcookapp.com/about/">
   <link rel="icon" href="../assets/ltc-logo.png" type="image/png">
@@ -28,8 +29,11 @@
         "url": "https://www.letthemcookapp.com/about/",
         "name": "About Let Them Cook",
         "description": "Let Them Cook is a pantry-first AI cooking app that helps busy people turn ingredients they already have into practical recipe ideas.",
+        "inLanguage": "en",
+        "dateModified": "2026-08-03",
         "isPartOf": { "@id": "https://www.letthemcookapp.com/#website" },
-        "about": { "@id": "https://www.letthemcookapp.com/#organization" }
+        "about": { "@id": "https://www.letthemcookapp.com/#app" },
+        "mainEntity": { "@id": "https://www.letthemcookapp.com/#app" }
       },
       {
         "@type": "Organization",
@@ -39,6 +43,12 @@
         "logo": "https://www.letthemcookapp.com/assets/ltc-logo.png",
         "email": "contact@letthemcookapp.com",
         "description": "Let Them Cook is a pantry-first AI cooking app that helps users create recipe ideas from ingredients they already have.",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "contact@letthemcookapp.com",
+          "availableLanguage": ["English"]
+        },
         "sameAs": [
           "https://www.linkedin.com/company/let-them-cook",
           "https://www.instagram.com/letthemcookapp/"
@@ -58,6 +68,63 @@
             "position": 2,
             "name": "About",
             "item": "https://www.letthemcookapp.com/about/"
+          }
+        ]
+      },
+      {
+        "@type": "MobileApplication",
+        "@id": "https://www.letthemcookapp.com/#app",
+        "name": "Let Them Cook",
+        "url": "https://www.letthemcookapp.com/",
+        "operatingSystem": "iOS, Android",
+        "applicationCategory": "LifestyleApplication",
+        "applicationSubCategory": "Food and cooking",
+        "isAccessibleForFree": true,
+        "description": "A personalised pantry-first cooking app that combines ingredients, dietary needs, tastes, time, appliances, skill, and household needs to suggest practical meals.",
+        "featureList": [
+          "Ingredient entry by typing, photo, or voice",
+          "Personalised recipe recommendations",
+          "Dietary preference, allergy, and dislike filtering",
+          "Weekly meal planning",
+          "Pantry-aware shopping lists",
+          "Expiry-aware food waste reduction",
+          "In-recipe cooking assistance"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/PreOrder"
+        },
+        "publisher": { "@id": "https://www.letthemcookapp.com/#organization" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.letthemcookapp.com/about/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is Let Them Cook available now?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Let Them Cook is currently in pre-launch early access. It is not yet publicly available in app stores, and users can join the waitlist for launch updates."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What information does Let Them Cook use to recommend meals?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Let Them Cook uses ingredients, dietary needs, allergies, dislikes, available time, cooking skill, appliances, household needs, and ingredients that should be used soon."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Let Them Cook only generate recipes from pantry ingredients?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It starts with what the user already has, then can identify genuinely missing ingredients for a focused shopping list or future meal plan."
+            }
           }
         ]
       }
@@ -98,6 +165,21 @@
           <p>Let Them Cook is a pantry-first AI cooking app built to make everyday cooking easier.</p>
           <p>Most people do not struggle because cooking is impossible. They struggle because deciding what to cook takes time, attention, and energy. Recipe apps often make this worse by starting with a recipe first and asking users to buy whatever is missing.</p>
           <p>Let Them Cook starts with the ingredients already available at home. Users can add pantry, fridge, and leftover items, then get recipe ideas based on what they already own.</p>
+          <p><small>Product information on this page is maintained by the Let Them Cook team. Last updated August 3, 2026.</small></p>
+
+          <div class="key-facts">
+            <h2>Let Them Cook at a glance</h2>
+            <ul>
+              <li><strong>What it is:</strong> A personalised, pantry-first cooking app.</li>
+              <li><strong>Current status:</strong> Pre-launch, with an early access waitlist open.</li>
+              <li><strong>Planned platforms:</strong> iOS and Android.</li>
+              <li><strong>Inputs:</strong> Ingredients added by typing, photo, or voice, plus dietary needs, allergies, dislikes, time, skill, appliances, and household needs.</li>
+              <li><strong>Outputs:</strong> Personalised recipe suggestions, weekly meal plans, focused shopping lists, and cooking assistance.</li>
+              <li><strong>Who it is for:</strong> Busy professionals, couples, solo cooks, and households that want to waste less food.</li>
+              <li><strong>Team:</strong> Built by a small independent team.</li>
+              <li><strong>Availability:</strong> Not yet publicly available in app stores.</li>
+            </ul>
+          </div>
 
           <h2>Who it is for</h2>
           <p>The app is designed for busy professionals, couples, solo cooks, and households that want to save time, reduce food waste, and make cooking feel less like a research project.</p>
@@ -112,8 +194,29 @@
             <li><a href="/blog/">Blog</a></li>
           </ul>
 
+          <h2>How recommendations are created</h2>
+          <ol>
+            <li>The user adds ingredients from the pantry, fridge, groceries, or leftovers.</li>
+            <li>The app combines those ingredients with saved dietary needs, allergies, dislikes, time, skill, appliances, and household needs.</li>
+            <li>It presents a shorter set of meals that are more realistic for that person to cook.</li>
+            <li>For planned meals, it can identify genuinely missing ingredients and add them to a focused shopping list.</li>
+          </ol>
+
+          <h2>Availability and current status</h2>
+          <p>Let Them Cook is currently in pre-launch early access. It is being built for iOS and Android and is not yet publicly available in app stores.</p>
+
           <h2>Built by a small independent team</h2>
           <p>Let Them Cook is built by a small independent team focused on making home cooking simpler, more practical, and less wasteful.</p>
+
+          <h2 id="faq">Common product questions</h2>
+          <h3>Is Let Them Cook available now?</h3>
+          <p>Let Them Cook is currently in pre-launch early access. It is not yet publicly available in app stores, and users can join the waitlist for launch updates.</p>
+
+          <h3>What information does Let Them Cook use to recommend meals?</h3>
+          <p>Let Them Cook uses ingredients, dietary needs, allergies, dislikes, available time, cooking skill, appliances, household needs, and ingredients that should be used soon.</p>
+
+          <h3>Does Let Them Cook only generate recipes from pantry ingredients?</h3>
+          <p>No. It starts with what the user already has, then can identify genuinely missing ingredients for a focused shopping list or future meal plan.</p>
 
           <h2>Contact and social</h2>
           <p>Email: <a href="mailto:contact@letthemcookapp.com">contact@letthemcookapp.com</a></p>
