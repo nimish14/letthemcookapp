@@ -3,6 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- Google Analytics 4 configuration -->
+  <script>
+    window.LTC_CONFIG = Object.freeze({
+      ga4MeasurementId: 'G-X65872TRWH',
+      analyticsDebug: false
+    });
+
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+
+    // Consent Mode v2 defaults. Advertising consent remains denied at launch.
+    gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+    });
+
+    gtag('js', new Date());
+    gtag('config', window.LTC_CONFIG.ga4MeasurementId, {
+      send_page_view: false
+    });
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X65872TRWH"></script>
   <title>Let Them Cook | Recipes That Fit Your Kitchen</title>
   <meta name="description" content="Let Them Cook uses what you have at home, your dietary needs, tastes, time, skill and appliances to suggest meals that make sense for tonight.">
   <meta name="keywords" content="Let Them Cook, personalised recipes, pantry recipes, dinner ideas, meal planner, food waste, AI cooking app, recipes from ingredients">
@@ -91,7 +119,7 @@
         "name": "Let Them Cook | Recipes That Fit Your Kitchen",
         "description": "Let Them Cook uses what you have at home, your dietary needs, tastes, time, skill and appliances to suggest meals that make sense for tonight.",
         "inLanguage": "en",
-        "dateModified": "2026-08-03",
+        "dateModified": "2026-08-04",
         "isPartOf": { "@id": "https://www.letthemcookapp.com/#website" },
         "about": { "@id": "https://www.letthemcookapp.com/#app" },
         "mainEntity": { "@id": "https://www.letthemcookapp.com/#app" }
@@ -159,6 +187,7 @@
         <span></span>
       </button>
       <div class="nav__panel" id="nav-panel">
+        <a href="#dinner-finder">Dinner finder</a>
         <a href="#pantry">Your kitchen</a>
         <a href="#recipes">Recommendations</a>
         <a href="#planner">Meal planner</a>
@@ -166,18 +195,123 @@
         <a href="#faq">FAQ</a>
         <a href="https://www.letthemcookapp.com/blog/">Blog</a>
       </div>
-      <a class="nav__cta" href="https://www.letthemcookapp.com/waitlist/">Join early access</a>
+      <a class="nav__cta" href="#dinner-finder">Try dinner finder</a>
     </nav>
   </header>
 
   <main id="main">
+    <section class="dinner-finder" id="dinner-finder" aria-labelledby="dinner-finder-title">
+      <div class="dinner-finder__background" aria-hidden="true"></div>
+
+      <div class="shell dinner-finder__layout">
+        <div class="dinner-finder__intro reveal-on-load">
+          <p class="dinner-finder__eyebrow">Try Let Them Cook</p>
+          <h1 id="dinner-finder-title">Your fridge already has dinner.</h1>
+          <p class="dinner-finder__lead">Add a few ingredients and get three realistic dinners you can make tonight.</p>
+          <ul class="dinner-finder__trust">
+            <li>No email required</li>
+            <li>Three useful choices</li>
+            <li>Built around what you own</li>
+          </ul>
+        </div>
+
+        <div class="dinner-finder__workspace reveal-on-load reveal-delay-1">
+          <form class="dinner-form" id="dinner-finder-form" novalidate>
+            <div class="dinner-form__field dinner-form__field--full">
+              <label for="dinner-ingredients">What ingredients do you have?</label>
+              <textarea
+                id="dinner-ingredients"
+                name="ingredients"
+                rows="3"
+                minlength="3"
+                maxlength="300"
+                placeholder="Chicken, spinach, eggs, rice, garlic"
+                aria-describedby="ingredients-help ingredients-error"
+                required
+              ></textarea>
+              <p id="ingredients-help" class="dinner-form__help">Add 4-10 ingredients, separated by commas.</p>
+              <p id="ingredients-error" class="dinner-form__error" role="alert" hidden></p>
+            </div>
+
+            <div class="dinner-form__grid">
+              <div class="dinner-form__field">
+                <label for="dinner-must-use">Use this ingredient first <span>(optional)</span></label>
+                <input id="dinner-must-use" name="mustUse" type="text" maxlength="60" placeholder="Spinach">
+              </div>
+
+              <div class="dinner-form__field">
+                <label for="dinner-time">Maximum cooking time</label>
+                <select id="dinner-time" name="timeLimit">
+                  <option value="15">15 minutes</option>
+                  <option value="20" selected>20 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                </select>
+              </div>
+
+              <div class="dinner-form__field">
+                <label for="dinner-diet">Dietary preference</label>
+                <select id="dinner-diet" name="diet">
+                  <option value="no-preference" selected>No preference</option>
+                  <option value="vegetarian">Vegetarian</option>
+                  <option value="vegan">Vegan</option>
+                </select>
+              </div>
+
+              <div class="dinner-form__field">
+                <label for="dinner-appliance">Appliance</label>
+                <select id="dinner-appliance" name="appliance">
+                  <option value="any" selected>Any</option>
+                  <option value="stovetop">Stovetop</option>
+                  <option value="oven">Oven</option>
+                  <option value="air-fryer">Air fryer</option>
+                  <option value="microwave">Microwave</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="dinner-form__actions">
+              <button class="btn-pill dinner-form__submit" type="submit">Find my three dinners</button>
+              <button class="dinner-form__reset" id="dinner-finder-reset" type="button" hidden>Start again</button>
+            </div>
+
+            <p class="dinner-form__disclaimer">A lightweight preview using a curated set of flexible dinner formats. Always check ingredients, allergies, freshness and cooking safety before eating.</p>
+          </form>
+        </div>
+      </div>
+
+      <div class="shell dinner-results" id="dinner-results" aria-live="polite" aria-busy="false" hidden>
+        <div class="dinner-results__header">
+          <div>
+            <p class="dinner-results__eyebrow">Based on what you entered</p>
+            <h2>Here are three dinner ideas</h2>
+          </div>
+          <div class="dinner-results__share-wrap">
+            <button class="dinner-results__share" id="share-dinner-results" type="button">Share these choices</button>
+            <span class="dinner-results__share-status" id="share-dinner-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="dinner-results__grid" id="dinner-results-grid"></div>
+
+        <aside class="dinner-results__cta">
+          <div>
+            <p class="dinner-results__cta-label">Want this every night?</p>
+            <h3>Save your kitchen in Let Them Cook.</h3>
+            <p>Keep your pantry, preferences and meal history ready for the next time you need dinner.</p>
+          </div>
+          <a class="btn-pill" href="/waitlist/" data-track-waitlist="mini_tool_result">Join early access</a>
+        </aside>
+      </div>
+    </section>
+
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__bg" aria-hidden="true"></div>
       <div class="shell hero__grid">
         <div class="hero__copy">
-          <h1 id="hero-title" class="reveal-on-load">Recipes that fit your kitchen.</h1>
+          <h2 id="hero-title" class="reveal-on-load">Recipes that fit your kitchen.</h2>
           <p class="hero__subhead reveal-on-load reveal-delay-1">Tell us what you keep at home and how you like to cook. Let Them Cook uses your pantry, dietary needs, tastes, time and appliances to suggest meals that make sense for tonight.</p>
-          <a class="btn-pill reveal-on-load reveal-delay-2" href="https://www.letthemcookapp.com/waitlist/">Join early access</a>
+          <a class="btn-pill reveal-on-load reveal-delay-2" href="https://www.letthemcookapp.com/waitlist/" data-track-waitlist="mini_tool_intro">Join early access</a>
           <div class="hero__guide-links reveal-on-load reveal-delay-2" aria-label="Cooking guides">
             <a href="https://www.letthemcookapp.com/ai-recipe-generator/">AI recipe generator</a>
             <a href="https://www.letthemcookapp.com/what-can-i-cook-with-what-i-have/">What can I cook with what I have?</a>
@@ -373,7 +507,7 @@
         >
           <label class="sr-only" for="waitlist-email">Email address</label>
           <input class="waitlist-form__input" type="email" id="waitlist-email" name="email" autocomplete="email" placeholder="Your email address" required>
-          <button class="btn-pill waitlist-form__submit" type="submit">Join early access</button>
+          <button class="btn-pill waitlist-form__submit" type="submit" data-track-waitlist="homepage_waitlist">Join early access</button>
           <p class="waitlist-form__legal">We will only use your email for launch updates. See our <a href="https://www.letthemcookapp.com/privacy-policy/">Privacy Policy</a>.</p>
         </form>
 
@@ -462,7 +596,7 @@
         </div>
         <div class="footer-col">
           <h3>Download</h3>
-          <a href="https://www.letthemcookapp.com/waitlist/">Join early access</a>
+          <a href="https://www.letthemcookapp.com/waitlist/" data-track-waitlist="footer">Join early access</a>
         </div>
         <div class="footer-col">
           <h3>Legal</h3>
@@ -482,6 +616,17 @@
       <p class="footer-copy">&copy; <span id="current-year"></span> Let Them Cook. All rights reserved.</p>
     </div>
   </footer>
+
+  <aside class="analytics-consent" id="analytics-consent" aria-labelledby="analytics-consent-title" hidden>
+    <div class="analytics-consent__copy">
+      <h2 id="analytics-consent-title">Your analytics choice</h2>
+      <p>Help us understand which parts of Let Them Cook are useful. Ingredient and email text are never sent to analytics.</p>
+    </div>
+    <div class="analytics-consent__actions">
+      <button class="analytics-consent__button analytics-consent__button--secondary" id="analytics-consent-decline" type="button">Use necessary only</button>
+      <button class="analytics-consent__button" id="analytics-consent-accept" type="button">Accept analytics</button>
+    </div>
+  </aside>
 
   <script src="https://www.letthemcookapp.com/script.js"></script>
 </body>
