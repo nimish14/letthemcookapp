@@ -353,6 +353,40 @@ function formatIngredient(ingredient) {
   return ingredient.replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
+function formatDishNameIngredient(ingredient) {
+  const formatted = formatIngredient(ingredient);
+  return formatted.length > 24 ? `${formatted.slice(0, 21)}...` : formatted;
+}
+
+function getFlexibleRecipeName(recipeItem, input) {
+  if (!recipeItem.flexible) return recipeItem.name;
+
+  const prioritisedIngredients = input.mustUse
+    ? [input.mustUse, ...input.ingredients.filter((ingredient) => ingredient !== input.mustUse)]
+    : input.ingredients;
+  const offsets = {
+    'flexible-pantry-bowl': 0,
+    'flexible-fridge-plate': 1,
+    'flexible-chopped-dinner': 2
+  };
+  const offset = offsets[recipeItem.id] || 0;
+  const rotatedIngredients = [
+    ...prioritisedIngredients.slice(offset),
+    ...prioritisedIngredients.slice(0, offset)
+  ];
+  const ingredientNames = rotatedIngredients.slice(0, 2).map(formatDishNameIngredient);
+  const ingredientPhrase = ingredientNames.join(' and ');
+
+  if (recipeItem.id === 'flexible-fridge-plate') return `${ingredientPhrase} fridge-clear plate`;
+  if (recipeItem.id === 'flexible-chopped-dinner') return `Chopped ${ingredientPhrase} skillet`;
+  return `${ingredientPhrase} pantry bowl`;
+}
+
+function getDisplayRecipe(recipeItem, input) {
+  if (!recipeItem.flexible) return recipeItem;
+  return { ...recipeItem, name: getFlexibleRecipeName(recipeItem, input) };
+}
+
 function normaliseDiet(value) {
   return value === 'vegetarian' || value === 'vegan' ? value : 'no_preference';
 }
@@ -481,6 +515,7 @@ function generateCuratedDinnerResults(input) {
 
     return {
       ...selection.choice,
+      recipe: getDisplayRecipe(selection.choice.recipe, input),
       position: index + 1,
       resultType: selection.resultType,
       label: selection.label,
