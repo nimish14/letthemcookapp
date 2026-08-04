@@ -204,13 +204,14 @@
       <div class="dinner-finder__background" aria-hidden="true"></div>
 
       <div class="shell dinner-finder__layout">
-        <div class="dinner-finder__intro reveal-on-load">
-          <p class="dinner-finder__eyebrow">Try Let Them Cook</p>
-          <h1 id="dinner-finder-title">Your fridge already has dinner.</h1>
-          <p class="dinner-finder__lead">Add a few ingredients and get 3 realistic dinners you can make tonight.</p>
-        </div>
+        <div class="dinner-finder__primary">
+          <div class="dinner-finder__intro reveal-on-load">
+            <p class="dinner-finder__eyebrow">Try Let Them Cook</p>
+            <h1 id="dinner-finder-title">Your fridge already has dinner.</h1>
+            <p class="dinner-finder__lead">Add a few ingredients and get 3 realistic dinners you can make tonight.</p>
+          </div>
 
-        <form class="dinner-form reveal-on-load reveal-delay-1" id="dinner-finder-form" novalidate>
+          <form class="dinner-form reveal-on-load reveal-delay-1" id="dinner-finder-form" novalidate>
           <div class="dinner-form__field dinner-form__field--full">
             <label for="dinner-ingredient-input">What ingredients do you have?</label>
             <div
@@ -281,10 +282,12 @@
             <p class="dinner-form__annotation" aria-hidden="true">Takes less than 10 seconds!</p>
           </div>
 
-          <p class="dinner-form__disclaimer">A lightweight preview using a curated set of flexible dinner formats. Always check ingredients, allergies, freshness and cooking safety.</p>
-        </form>
+            <p class="dinner-form__disclaimer"><strong>Demo preview.</strong> This finder uses a curated set of flexible dinner templates. The full app will personalise ideas using your saved kitchen and preferences. Always check ingredients, allergies, freshness and cooking safety.</p>
+          </form>
+        </div>
 
-        <div class="dinner-results reveal-on-load reveal-delay-2" id="dinner-results" aria-live="polite" aria-busy="false">
+        <div class="dinner-finder__secondary">
+          <div class="dinner-results reveal-on-load reveal-delay-2" id="dinner-results" aria-live="polite" aria-busy="false">
           <div class="dinner-results__header">
             <p class="dinner-results__eyebrow" id="dinner-results-context">Examples</p>
             <h2>Here are 3 dinner ideas for you</h2>
@@ -360,9 +363,9 @@
               </div>
             </article>
           </div>
-        </div>
+          </div>
 
-        <div class="dinner-decision reveal-on-load reveal-delay-2">
+          <div class="dinner-decision reveal-on-load reveal-delay-2">
           <section class="dinner-share" aria-labelledby="dinner-share-title">
             <div class="dinner-share__copy">
               <p class="dinner-share__eyebrow">Choose together</p>
@@ -402,6 +405,7 @@
             </div>
             <a class="btn-pill" href="/waitlist/" data-track-waitlist="mini_tool_result">Join early access</a>
           </aside>
+          </div>
         </div>
 
         <div class="dinner-benefits" aria-label="Dinner finder benefits">

@@ -2744,13 +2744,27 @@ a { color: inherit; text-decoration: none; }
 .home .dinner-finder__layout {
   display: grid;
   grid-template-areas:
-    "intro"
-    "form"
-    "results"
-    "decision"
+    "primary"
+    "secondary"
     "benefits";
   gap: 1.25rem;
   align-items: start;
+}
+
+.home .dinner-finder__primary,
+.home .dinner-finder__secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.home .dinner-finder__primary {
+  grid-area: primary;
+}
+
+.home .dinner-finder__secondary {
+  grid-area: secondary;
 }
 
 .home .dinner-finder__intro {
@@ -2954,6 +2968,10 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.45;
 }
 
+.home .dinner-form__disclaimer strong {
+  color: var(--green-deep);
+}
+
 .home .dinner-results {
   grid-area: results;
   min-width: 0;
@@ -2979,6 +2997,7 @@ a { color: inherit; text-decoration: none; }
 
 .home .dinner-results__grid {
   display: grid;
+  align-items: start;
   gap: 0.8rem;
 }
 
@@ -2987,6 +3006,7 @@ a { color: inherit; text-decoration: none; }
   --card-soft: var(--dinner-green-soft);
   --card-border: rgba(79, 143, 47, 0.45);
   min-width: 0;
+  align-self: start;
   overflow: hidden;
   border: 1px solid var(--card-border);
   border-radius: 18px;
@@ -3501,11 +3521,15 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 900px) {
   .home .dinner-finder__layout {
     grid-template-areas:
-      "intro results"
-      "form results"
-      "benefits decision";
+      "primary secondary"
+      "benefits .";
     grid-template-columns: minmax(20rem, 0.74fr) minmax(0, 1.26fr);
     gap: 1rem clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .home .dinner-finder__primary,
+  .home .dinner-finder__secondary {
+    gap: 1rem;
   }
 
   .home .dinner-finder__intro {
