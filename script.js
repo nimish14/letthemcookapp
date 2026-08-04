@@ -4,6 +4,26 @@ const LTC_ANALYTICS_SURFACE = 'homepage_dinner_finder';
 const ANALYTICS_CONSENT_KEY = 'ltc_analytics_consent';
 const DINNER_DRAFT_KEY = 'ltc_dinner_finder_draft';
 const LAST_ACTION_KEY = 'ltc_last_meaningful_action';
+const SAVED_RECIPES_KEY = 'ltc_saved_preview_recipes';
+const DINNER_SHARE_URL = 'https://www.letthemcookapp.com/#dinner-finder';
+
+const DINNER_RESULT_IMAGES = Object.freeze({
+  make_now: Object.freeze({
+    avif: '/assets/dinners/dinner-make-now.avif',
+    webp: '/assets/dinners/dinner-make-now.webp',
+    jpg: '/assets/dinners/dinner-make-now.jpg'
+  }),
+  rescue_first: Object.freeze({
+    avif: '/assets/dinners/dinner-rescue-first.avif',
+    webp: '/assets/dinners/dinner-rescue-first.webp',
+    jpg: '/assets/dinners/dinner-rescue-first.jpg'
+  }),
+  one_item_upgrade: Object.freeze({
+    avif: '/assets/dinners/dinner-one-item-upgrade.avif',
+    webp: '/assets/dinners/dinner-one-item-upgrade.webp',
+    jpg: '/assets/dinners/dinner-one-item-upgrade.jpg'
+  })
+});
 
 const EVENT_PARAMETER_ALLOWLIST = Object.freeze({
   analytics_consent_updated: ['consent_state'],
@@ -98,6 +118,7 @@ function recipe(
     optional: Object.freeze(optional),
     upgrade,
     minutes,
+    servings: 2,
     diets,
     appliances: Object.freeze(appliances),
     description,
@@ -339,10 +360,10 @@ function normaliseIngredient(value) {
 }
 
 function parseIngredients(value) {
+  const entries = Array.isArray(value) ? value : String(value).split(/,|\n/);
   return [
     ...new Set(
-      String(value)
-        .split(/,|\n/)
+      entries
         .map(normaliseIngredient)
         .filter((ingredient) => ingredient && /[a-z0-9]/i.test(ingredient))
     )
@@ -474,7 +495,8 @@ function generateCuratedDinnerResults(input) {
   const candidates = DINNER_RECIPES
     .filter((recipeItem) => recipeItem.diets.includes(input.diet))
     .filter((recipeItem) => recipeFitsAppliance(recipeItem, input.appliance))
-    .map((recipeItem) => analyseRecipe(recipeItem, input));
+    .map((recipeItem) => analyseRecipe(recipeItem, input))
+    .filter((candidate) => candidate.fitsTime);
 
   if (!candidates.length) return [];
 
@@ -850,6 +872,521 @@ function initDinnerFinder() {
   initDinnerSharing(() => resultCount);
 }
 
+function createDinnerIcon(name) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(namespace, 'svg');
+  const path = document.createElementNS(namespace, 'path');
+  const paths = {
+    cook: 'M6.5 10a4 4 0 0 1 1.3-7.8A4.5 4.5 0 0 1 16.2 3a3.5 3.5 0 0 1 1.3 7v8.5h-11V10Zm0 4h11M9 18.5V14m6 4.5V14',
+    save: 'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z'
+  };
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', paths[name]);
+  svg.append(path);
+  return svg;
+}
+
+function getVisualResultImage(resultType) {
+  return DINNER_RESULT_IMAGES[resultType] || DINNER_RESULT_IMAGES.make_now;
+}
+
+function buildVisualDinnerPicture(result) {
+  const image = getVisualResultImage(result.resultType);
+  const picture = createElement('picture', 'dinner-card__image');
+  const avif = document.createElement('source');
+  const webp = document.createElement('source');
+  const fallback = document.createElement('img');
+  avif.srcset = image.avif;
+  avif.type = 'image/avif';
+  webp.srcset = image.webp;
+  webp.type = 'image/webp';
+  fallback.src = image.jpg;
+  fallback.alt = '';
+  fallback.width = 768;
+  fallback.height = 576;
+  fallback.loading = 'lazy';
+  picture.append(avif, webp, fallback);
+  return picture;
+}
+
+let visualSavedRecipeIds = new Set();
+
+function readVisualSavedRecipeIds() {
+  const stored = readStorage(window.localStorage, SAVED_RECIPES_KEY);
+  if (!stored) return new Set();
+  try {
+    const values = JSON.parse(stored);
+    return new Set(Array.isArray(values) ? values.filter((value) => typeof value === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function updateVisualSaveButton(button, recipeItem) {
+  const saved = visualSavedRecipeIds.has(recipeItem.id);
+  const label = button.querySelector('span');
+  button.setAttribute('aria-pressed', saved ? 'true' : 'false');
+  button.setAttribute('aria-label', (saved ? 'Remove ' : 'Save ') + recipeItem.name);
+  button.title = (saved ? 'Remove ' : 'Save ') + recipeItem.name;
+  if (label) label.textContent = saved ? 'Saved' : 'Save';
+}
+
+function toggleVisualSavedRecipe(recipeItem, button) {
+  if (visualSavedRecipeIds.has(recipeItem.id)) visualSavedRecipeIds.delete(recipeItem.id);
+  else visualSavedRecipeIds.add(recipeItem.id);
+  writeStorage(window.localStorage, SAVED_RECIPES_KEY, JSON.stringify([...visualSavedRecipeIds]));
+  updateVisualSaveButton(button, recipeItem);
+}
+
+function getVisualRescueIngredient(result, input) {
+  return input.mustUse || result.perishableMatch || result.matchedRequired[0] || input.ingredients[0] || '';
+}
+
+function getVisualResultSublabel(result, input) {
+  if (result.resultType === 'make_now') return 'No shopping needed';
+  if (result.resultType === 'rescue_first') {
+    const ingredient = getVisualRescueIngredient(result, input);
+    return ingredient ? 'Use ' + formatIngredient(ingredient) + ' before it goes bad' : 'Prioritise one ingredient';
+  }
+  return result.missingItems.length === 1 ? 'Add 1 ingredient' : 'Closest flexible upgrade';
+}
+
+function getVisualResultStatus(result, input) {
+  if (result.resultType === 'make_now') return 'Uses what you have';
+  if (result.resultType === 'rescue_first') {
+    const ingredient = getVisualRescueIngredient(result, input);
+    return ingredient ? 'Use ' + formatIngredient(ingredient) + ' first' : 'Use something fresh first';
+  }
+  return result.missingItems.length === 1
+    ? 'Add ' + formatIngredient(result.missingItems[0])
+    : 'Closest match';
+}
+
+function buildVisualDinnerCard(result, input) {
+  const typeClass = result.resultType.replaceAll('_', '-');
+  const article = createElement('article', 'dinner-card dinner-card--' + typeClass);
+  const label = createElement('div', 'dinner-card__label');
+  const labelCopy = createElement('div');
+  article.dataset.resultType = typeClass;
+  label.append(createElement('span', 'dinner-card__number', String(result.position)));
+  labelCopy.append(createElement('strong', '', result.label));
+  labelCopy.append(createElement('span', '', getVisualResultSublabel(result, input)));
+  label.append(labelCopy);
+
+  const body = createElement('div', 'dinner-card__body');
+  const title = createElement('h3', '', result.recipe.name);
+  title.id = 'dinner-result-title-' + result.position;
+  article.setAttribute('aria-labelledby', title.id);
+
+  const meta = createElement('div', 'dinner-card__meta');
+  meta.append(createElement('span', '', result.recipe.minutes + ' min'));
+  meta.append(createElement('span', '', result.recipe.servings + ' servings'));
+  body.append(title, meta);
+  body.append(createElement('p', 'dinner-card__description', result.recipe.description));
+  if (result.fallbackUsed) {
+    body.append(createElement('p', 'dinner-card__reason', 'Closest match with the ingredients entered.'));
+  }
+  body.append(createElement('p', 'dinner-card__status', getVisualResultStatus(result, input)));
+
+  const actions = createElement('div', 'dinner-card__actions');
+  const cookButton = createElement('button', 'dinner-card__cook');
+  const cookLabel = createElement('span', '', 'Cook this');
+  cookButton.type = 'button';
+  cookButton.setAttribute('aria-expanded', 'false');
+  cookButton.append(createDinnerIcon('cook'), cookLabel);
+
+  const saveButton = createElement('button', 'dinner-card__save');
+  saveButton.type = 'button';
+  saveButton.append(createDinnerIcon('save'), createElement('span', '', 'Save'));
+  updateVisualSaveButton(saveButton, result.recipe);
+  saveButton.addEventListener('click', () => toggleVisualSavedRecipe(result.recipe, saveButton));
+
+  const method = createElement('div', 'dinner-card__method');
+  method.id = 'dinner-method-' + result.position;
+  method.hidden = true;
+  method.append(createElement('h4', '', 'Quick method'));
+  const methodList = createElement('ol');
+  result.recipe.method.forEach((step) => methodList.append(createElement('li', '', step)));
+  method.append(methodList);
+  cookButton.setAttribute('aria-controls', method.id);
+  cookButton.addEventListener('click', () => {
+    const expanded = cookButton.getAttribute('aria-expanded') !== 'true';
+    cookButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    cookLabel.textContent = expanded ? 'Hide method' : 'Cook this';
+    method.hidden = !expanded;
+    if (!expanded) return;
+    trackEvent('dinner_selected', {
+      result_position: result.position,
+      result_type: result.resultType,
+      missing_ingredient_count: result.missingItems.length
+    });
+    trackEvent('recipe_method_opened', {
+      result_position: result.position,
+      result_type: result.resultType
+    });
+    setLastMeaningfulAction('dinner_selected');
+  });
+
+  actions.append(cookButton, saveButton);
+  body.append(actions, method);
+  article.append(label, buildVisualDinnerPicture(result), body);
+  return article;
+}
+
+function updateVisualVotingPreview(results) {
+  const choices = document.getElementById('dinner-vote-choices');
+  if (!choices) return;
+  choices.replaceChildren();
+  results.forEach((result) => {
+    const choice = createElement('div');
+    const image = document.createElement('img');
+    const radio = createElement('i');
+    image.src = getVisualResultImage(result.resultType).jpg;
+    image.alt = '';
+    image.width = 96;
+    image.height = 72;
+    radio.setAttribute('aria-hidden', 'true');
+    choice.append(image, createElement('span', '', result.recipe.name), radio);
+    choices.append(choice);
+  });
+}
+
+function setVisualSharingEnabled(enabled) {
+  document.querySelectorAll('[data-dinner-share]').forEach((button) => {
+    if (button instanceof HTMLButtonElement) button.disabled = !enabled;
+  });
+}
+
+function renderVisualDinnerResults(results, input) {
+  const resultsGrid = document.getElementById('dinner-results-grid');
+  const resultsContext = document.getElementById('dinner-results-context');
+  const resultsCta = document.getElementById('dinner-results-cta');
+  const resultsSection = document.getElementById('dinner-results');
+  if (!resultsGrid || !resultsSection) return;
+  resultsGrid.replaceChildren(...results.map((result) => buildVisualDinnerCard(result, input)));
+  if (resultsContext) resultsContext.textContent = 'Made from your kitchen';
+  if (resultsCta) resultsCta.hidden = false;
+  updateVisualVotingPreview(results);
+  setVisualSharingEnabled(true);
+  resultsSection.setAttribute('aria-busy', 'false');
+}
+
+function showVisualDinnerFinderError(message, input) {
+  const error = document.getElementById('dinner-ingredients-error');
+  const group = document.getElementById('dinner-chip-input');
+  if (error) {
+    error.textContent = message;
+    error.hidden = false;
+  }
+  if (group) group.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-invalid', 'true');
+}
+
+function clearVisualDinnerFinderError(input) {
+  const error = document.getElementById('dinner-ingredients-error');
+  const group = document.getElementById('dinner-chip-input');
+  if (error) {
+    error.textContent = '';
+    error.hidden = true;
+  }
+  if (group) group.removeAttribute('aria-invalid');
+  input.removeAttribute('aria-invalid');
+}
+
+function updateVisualMustUseOptions(state) {
+  const mustUse = document.getElementById('dinner-must-use');
+  if (!(mustUse instanceof HTMLSelectElement)) return;
+  const selected = state.ingredients.includes(mustUse.value) ? mustUse.value : '';
+  mustUse.replaceChildren(new Option('Choose an ingredient', ''));
+  state.ingredients.forEach((ingredient) => {
+    mustUse.append(new Option(formatIngredient(ingredient), ingredient));
+  });
+  mustUse.value = selected;
+}
+
+function syncVisualIngredientState(state) {
+  const hiddenInput = document.getElementById('dinner-ingredients');
+  if (hiddenInput instanceof HTMLInputElement) hiddenInput.value = state.ingredients.join(',');
+  updateVisualMustUseOptions(state);
+}
+
+function removeVisualIngredientChip(state, ingredient, focusInput) {
+  const index = state.ingredients.indexOf(ingredient);
+  if (index === -1) return;
+  state.ingredients.splice(index, 1);
+  renderVisualIngredientChips(state);
+  if (focusInput !== false) state.input.focus();
+}
+
+function renderVisualIngredientChips(state) {
+  state.chips.replaceChildren();
+  state.ingredients.forEach((ingredient) => {
+    const chip = createElement('span', 'dinner-chip');
+    const removeButton = createElement('button', 'dinner-chip__remove', '\u00d7');
+    removeButton.type = 'button';
+    removeButton.setAttribute('aria-label', 'Remove ' + formatIngredient(ingredient));
+    removeButton.dataset.ingredient = ingredient;
+    removeButton.addEventListener('click', () => removeVisualIngredientChip(state, ingredient));
+    removeButton.addEventListener('keydown', (event) => {
+      if (event.key !== 'Delete') return;
+      event.preventDefault();
+      const nextIngredient = state.ingredients[state.ingredients.indexOf(ingredient) + 1];
+      const previousIngredient = state.ingredients[state.ingredients.indexOf(ingredient) - 1];
+      removeVisualIngredientChip(state, ingredient, false);
+      const nextButton = state.chips.querySelector('[data-ingredient="' + (nextIngredient || previousIngredient || '') + '"]');
+      if (nextButton instanceof HTMLButtonElement) nextButton.focus();
+      else state.input.focus();
+    });
+    chip.append(createElement('span', '', formatIngredient(ingredient)), removeButton);
+    state.chips.append(chip);
+  });
+  syncVisualIngredientState(state);
+}
+
+function addVisualIngredientChips(state, values, inputMethod) {
+  const additions = parseIngredients(values);
+  let added = false;
+  additions.forEach((ingredient) => {
+    if (state.ingredients.length >= 12 || state.ingredients.includes(ingredient)) return;
+    state.ingredients.push(ingredient);
+    added = true;
+  });
+  if (added) {
+    renderVisualIngredientChips(state);
+    clearVisualDinnerFinderError(state.input);
+    if (!state.hasTrackedStart) {
+      state.hasTrackedStart = trackEvent('ingredients_started', {
+        input_method: inputMethod || 'typing'
+      });
+    }
+  }
+  return added;
+}
+
+function commitVisualIngredientInput(state, inputMethod) {
+  const value = state.input.value;
+  if (!value.trim()) return false;
+  const added = addVisualIngredientChips(state, value, inputMethod);
+  state.input.value = '';
+  return added;
+}
+
+function initVisualIngredientChips(state) {
+  state.input.addEventListener('keydown', (event) => {
+    if ((event.key === 'Enter' || event.key === ',') && state.input.value.trim()) {
+      event.preventDefault();
+      commitVisualIngredientInput(state, 'typing');
+      return;
+    }
+    if (event.key === 'Backspace' && !state.input.value && state.ingredients.length) {
+      event.preventDefault();
+      removeVisualIngredientChip(state, state.ingredients[state.ingredients.length - 1]);
+    }
+  });
+  state.input.addEventListener('input', () => {
+    clearVisualDinnerFinderError(state.input);
+    if (!state.input.value.includes(',')) return;
+    commitVisualIngredientInput(state, 'typing');
+  });
+  state.input.addEventListener('paste', (event) => {
+    const pasted = event.clipboardData && event.clipboardData.getData('text');
+    if (!pasted || !/[,\n]/.test(pasted)) return;
+    event.preventDefault();
+    addVisualIngredientChips(state, pasted, 'paste');
+    state.input.value = '';
+  });
+  state.input.addEventListener('blur', () => commitVisualIngredientInput(state, 'typing'));
+  state.chipGroup.addEventListener('click', (event) => {
+    if (event.target === state.chipGroup || event.target === state.chips) state.input.focus();
+  });
+}
+
+async function shareVisualDinnerResults(method, resultCount, status) {
+  const shareText = 'I used Let Them Cook to find three dinners from ingredients I already had. Help me choose one.';
+  const shareData = {
+    title: 'Let Them Cook dinner finder',
+    text: shareText,
+    url: DINNER_SHARE_URL
+  };
+  if (status) status.textContent = '';
+
+  if (method === 'whatsapp') {
+    window.open('https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + DINNER_SHARE_URL), '_blank', 'noopener,noreferrer');
+    trackEvent('share_clicked', { share_method: 'whatsapp', result_count: resultCount });
+    setLastMeaningfulAction('share_clicked');
+    return;
+  }
+
+  if ((method === 'native' || method === 'more') && typeof navigator.share === 'function') {
+    try {
+      await navigator.share(shareData);
+      trackEvent('share_clicked', { share_method: 'native_share', result_count: resultCount });
+      setLastMeaningfulAction('share_clicked');
+      return;
+    } catch (error) {
+      if (error && error.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    await copyShareUrl(DINNER_SHARE_URL);
+    if (status) status.textContent = 'Link copied';
+    trackEvent('share_clicked', { share_method: 'copy_link', result_count: resultCount });
+    setLastMeaningfulAction('share_clicked');
+  } catch {
+    if (status) status.textContent = 'Copy the page address from your browser';
+  }
+}
+
+function initVisualDinnerSharing(getResultCount) {
+  const status = document.getElementById('share-dinner-status');
+  document.querySelectorAll('[data-dinner-share]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const method = button.getAttribute('data-dinner-share') || 'copy';
+      shareVisualDinnerResults(method, getResultCount(), status);
+    });
+  });
+}
+
+function initVisualDinnerFinder() {
+  const form = document.getElementById('dinner-finder-form');
+  const input = document.getElementById('dinner-ingredient-input');
+  const chips = document.getElementById('dinner-ingredient-chips');
+  const chipGroup = document.getElementById('dinner-chip-input');
+  const mustUseInput = document.getElementById('dinner-must-use');
+  const timeInput = document.getElementById('dinner-time');
+  const dietInput = document.getElementById('dinner-diet');
+  const applianceInput = document.getElementById('dinner-appliance');
+  const resetButton = document.getElementById('dinner-finder-reset');
+  const resultsSection = document.getElementById('dinner-results');
+  const resultsGrid = document.getElementById('dinner-results-grid');
+  const resultsContext = document.getElementById('dinner-results-context');
+  const resultsCta = document.getElementById('dinner-results-cta');
+  const votingChoices = document.getElementById('dinner-vote-choices');
+  if (
+    !(form instanceof HTMLFormElement) ||
+    !(input instanceof HTMLInputElement) ||
+    !chips ||
+    !chipGroup ||
+    !(mustUseInput instanceof HTMLSelectElement) ||
+    !(timeInput instanceof HTMLSelectElement) ||
+    !(dietInput instanceof HTMLSelectElement) ||
+    !(applianceInput instanceof HTMLSelectElement) ||
+    !(resetButton instanceof HTMLButtonElement) ||
+    !resultsSection ||
+    !resultsGrid
+  ) return;
+
+  const initialResultsMarkup = resultsGrid.innerHTML;
+  const initialVotingMarkup = votingChoices ? votingChoices.innerHTML : '';
+  const state = {
+    input,
+    chips,
+    chipGroup,
+    ingredients: [],
+    hasTrackedStart: false
+  };
+  let resultCount = 0;
+
+  visualSavedRecipeIds = readVisualSavedRecipeIds();
+  renderVisualIngredientChips(state);
+  initVisualIngredientChips(state);
+  initVisualDinnerSharing(() => resultCount);
+  setVisualSharingEnabled(false);
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    commitVisualIngredientInput(state, 'typing');
+    clearVisualDinnerFinderError(input);
+
+    if (state.ingredients.length < 3) {
+      showVisualDinnerFinderError('Add at least three different ingredients so we can find useful dinner options.', input);
+      trackEvent('generation_failed', { failure_type: 'too_few_ingredients' });
+      input.focus();
+      return;
+    }
+
+    const dinnerInput = {
+      ingredients: [...state.ingredients],
+      mustUse: normaliseIngredient(mustUseInput.value),
+      timeLimit: Number.parseInt(timeInput.value, 10) || 20,
+      diet: normaliseDiet(dietInput.value),
+      appliance: normaliseAppliance(applianceInput.value)
+    };
+
+    trackEvent('ingredients_submitted', {
+      ingredient_count: dinnerInput.ingredients.length,
+      must_use_selected: Boolean(dinnerInput.mustUse),
+      time_limit: dinnerInput.timeLimit,
+      dietary_preference: dinnerInput.diet,
+      appliance: dinnerInput.appliance
+    });
+
+    resultsSection.setAttribute('aria-busy', 'true');
+    const submitButton = form.querySelector('.dinner-form__submit');
+    const submitLabel = submitButton && submitButton.querySelector('span');
+    if (submitButton instanceof HTMLButtonElement) submitButton.disabled = true;
+    if (submitLabel) submitLabel.textContent = 'Finding three useful dinners...';
+
+    try {
+      const results = await generateDinnerResults(dinnerInput);
+      if (results.length !== 3) {
+        resultsSection.setAttribute('aria-busy', 'false');
+        showVisualDinnerFinderError('We could not find a suitable match with those filters. Try a longer cooking time, another appliance, or one more ingredient.', input);
+        trackEvent('generation_failed', { failure_type: 'no_candidate' });
+        return;
+      }
+
+      renderVisualDinnerResults(results, dinnerInput);
+      resultCount = results.length;
+      resetButton.hidden = false;
+      removeStorage(window.localStorage, DINNER_DRAFT_KEY);
+      trackEvent('results_generated', {
+        result_count: results.length,
+        exact_match_count: results.filter((result) => result.exactMatch).length,
+        fallback_used: results.some((result) => result.fallbackUsed),
+        generation_mode: 'curated_matcher'
+      });
+      setLastMeaningfulAction('results_generated');
+      if (window.matchMedia('(max-width: 899px)').matches) {
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch {
+      console.error('Dinner finder rendering failed');
+      resultsSection.setAttribute('aria-busy', 'false');
+      showVisualDinnerFinderError('Something went wrong while preparing your dinner ideas. Your ingredients were not submitted anywhere. Please try again.', input);
+      trackEvent('generation_failed', { failure_type: 'render_error' });
+    } finally {
+      if (submitButton instanceof HTMLButtonElement) submitButton.disabled = false;
+      if (submitLabel) submitLabel.textContent = 'Find my 3 dinners';
+    }
+  });
+
+  resetButton.addEventListener('click', () => {
+    const hadResults = resultCount > 0;
+    form.reset();
+    state.ingredients = [];
+    state.hasTrackedStart = false;
+    input.value = '';
+    renderVisualIngredientChips(state);
+    clearVisualDinnerFinderError(input);
+    resultsGrid.innerHTML = initialResultsMarkup;
+    if (resultsContext) resultsContext.textContent = 'Examples';
+    if (votingChoices) votingChoices.innerHTML = initialVotingMarkup;
+    if (resultsCta) resultsCta.hidden = true;
+    resultsSection.setAttribute('aria-busy', 'false');
+    resetButton.hidden = true;
+    resultCount = 0;
+    setVisualSharingEnabled(false);
+    const shareStatus = document.getElementById('share-dinner-status');
+    if (shareStatus) shareStatus.textContent = '';
+    removeStorage(window.localStorage, DINNER_DRAFT_KEY);
+    trackEvent('mini_tool_reset', { had_results: hadResults });
+    input.focus();
+  });
+}
+
 function initWaitlistTracking() {
   document.querySelectorAll('[data-track-waitlist]').forEach((element) => {
     element.addEventListener('click', () => {
@@ -998,7 +1535,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (consent === 'granted') trackPageView();
 
   initMiniToolViewTracking();
-  initDinnerFinder();
+  initVisualDinnerFinder();
   initWaitlistTracking();
   initExistingNavigation();
   initVideoPreviews();
