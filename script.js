@@ -989,47 +989,21 @@ function buildVisualDinnerCard(result, input) {
   }
   body.append(createElement('p', 'dinner-card__status', getVisualResultStatus(result, input)));
 
-  const actions = createElement('div', 'dinner-card__actions');
-  const cookButton = createElement('button', 'dinner-card__cook');
-  const cookLabel = createElement('span', '', 'Cook this');
-  cookButton.type = 'button';
-  cookButton.setAttribute('aria-expanded', 'false');
-  cookButton.append(createDinnerIcon('cook'), cookLabel);
+  const method = createElement('div', 'dinner-card__method');
+  method.append(createElement('h4', '', 'Quick method'));
+  const methodList = createElement('ol');
+  result.recipe.method.forEach((step) => methodList.append(createElement('li', '', step)));
+  method.append(methodList);
 
+  const actions = createElement('div', 'dinner-card__actions');
   const saveButton = createElement('button', 'dinner-card__save');
   saveButton.type = 'button';
   saveButton.append(createDinnerIcon('save'), createElement('span', '', 'Save'));
   updateVisualSaveButton(saveButton, result.recipe);
   saveButton.addEventListener('click', () => toggleVisualSavedRecipe(result.recipe, saveButton));
+  actions.append(saveButton);
 
-  const method = createElement('div', 'dinner-card__method');
-  method.id = 'dinner-method-' + result.position;
-  method.hidden = true;
-  method.append(createElement('h4', '', 'Quick method'));
-  const methodList = createElement('ol');
-  result.recipe.method.forEach((step) => methodList.append(createElement('li', '', step)));
-  method.append(methodList);
-  cookButton.setAttribute('aria-controls', method.id);
-  cookButton.addEventListener('click', () => {
-    const expanded = cookButton.getAttribute('aria-expanded') !== 'true';
-    cookButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    cookLabel.textContent = expanded ? 'Hide method' : 'Cook this';
-    method.hidden = !expanded;
-    if (!expanded) return;
-    trackEvent('dinner_selected', {
-      result_position: result.position,
-      result_type: result.resultType,
-      missing_ingredient_count: result.missingItems.length
-    });
-    trackEvent('recipe_method_opened', {
-      result_position: result.position,
-      result_type: result.resultType
-    });
-    setLastMeaningfulAction('dinner_selected');
-  });
-
-  actions.append(cookButton, saveButton);
-  body.append(actions, method);
+  body.append(method, actions);
   article.append(label, buildVisualDinnerPicture(result), body);
   return article;
 }

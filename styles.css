@@ -2744,8 +2744,10 @@ a { color: inherit; text-decoration: none; }
 .home .dinner-finder__layout {
   display: grid;
   grid-template-areas:
-    "primary"
-    "secondary"
+    "intro"
+    "form"
+    "results"
+    "decision"
     "benefits";
   gap: 1.25rem;
   align-items: start;
@@ -2753,18 +2755,7 @@ a { color: inherit; text-decoration: none; }
 
 .home .dinner-finder__primary,
 .home .dinner-finder__secondary {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  min-width: 0;
-}
-
-.home .dinner-finder__primary {
-  grid-area: primary;
-}
-
-.home .dinner-finder__secondary {
-  grid-area: secondary;
+  display: contents;
 }
 
 .home .dinner-finder__intro {
@@ -2818,6 +2809,11 @@ a { color: inherit; text-decoration: none; }
 .home .dinner-form__grid {
   display: grid;
   gap: 0.8rem;
+}
+
+.home .dinner-form__field {
+  display: flex;
+  flex-direction: column;
 }
 
 .home .dinner-form__field label {
@@ -2997,7 +2993,8 @@ a { color: inherit; text-decoration: none; }
 
 .home .dinner-results__grid {
   display: grid;
-  align-items: start;
+  align-items: stretch;
+  grid-auto-rows: 1fr;
   gap: 0.8rem;
 }
 
@@ -3005,8 +3002,11 @@ a { color: inherit; text-decoration: none; }
   --card-accent: var(--dinner-green);
   --card-soft: var(--dinner-green-soft);
   --card-border: rgba(79, 143, 47, 0.45);
+  display: flex;
+  height: 100%;
   min-width: 0;
-  align-self: start;
+  align-self: stretch;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--card-border);
   border-radius: 18px;
@@ -3167,12 +3167,11 @@ a { color: inherit; text-decoration: none; }
 
 .home .dinner-card__actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.55rem;
-  margin-top: auto;
+  margin-top: 0.65rem;
 }
 
-.home .dinner-card__cook,
 .home .dinner-card__save {
   display: inline-flex;
   align-items: center;
@@ -3186,14 +3185,9 @@ a { color: inherit; text-decoration: none; }
   cursor: pointer;
 }
 
-.home .dinner-card__cook {
-  border: 1px solid var(--card-accent);
-  background: var(--card-accent);
-  color: var(--white);
-}
-
 .home .dinner-card__save {
-  min-width: 4.3rem;
+  width: 100%;
+  min-width: 0;
   padding: 0.55rem;
   border: 1px solid rgba(26, 26, 24, 0.14);
   background: var(--white);
@@ -3206,7 +3200,6 @@ a { color: inherit; text-decoration: none; }
   color: var(--card-accent);
 }
 
-.home .dinner-card__cook svg,
 .home .dinner-card__save svg {
   width: 1rem;
   height: 1rem;
@@ -3217,22 +3210,18 @@ a { color: inherit; text-decoration: none; }
   stroke-width: 1.8;
 }
 
-.home .dinner-card__cook:disabled,
 .home .dinner-card__save:disabled {
   cursor: default;
   opacity: 0.5;
 }
 
 .home .dinner-card__method {
+  flex: 1;
   margin-top: 0.65rem;
   padding: 0.7rem 0.75rem 0;
   border-top: 1px solid var(--card-border);
   background: var(--card-soft);
   border-radius: 8px;
-}
-
-.home .dinner-card__method[hidden] {
-  display: none;
 }
 
 .home .dinner-card__method h4 {
@@ -3500,6 +3489,12 @@ a { color: inherit; text-decoration: none; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .home .dinner-form__grid .dinner-form__field label {
+    display: flex;
+    align-items: flex-end;
+    height: 2.75rem;
+  }
+
   .home .dinner-results__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -3520,16 +3515,25 @@ a { color: inherit; text-decoration: none; }
 
 @media (min-width: 900px) {
   .home .dinner-finder__layout {
-    grid-template-areas:
-      "primary secondary"
-      "benefits .";
+    grid-template-areas: "primary secondary";
     grid-template-columns: minmax(20rem, 0.74fr) minmax(0, 1.26fr);
     gap: 1rem clamp(1.5rem, 3vw, 2.5rem);
   }
 
   .home .dinner-finder__primary,
   .home .dinner-finder__secondary {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
     gap: 1rem;
+  }
+
+  .home .dinner-finder__primary {
+    grid-area: primary;
+  }
+
+  .home .dinner-finder__secondary {
+    grid-area: secondary;
   }
 
   .home .dinner-finder__intro {
