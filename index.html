@@ -3,6 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- Google Analytics 4 configuration -->
+  <script>
+    window.LTC_CONFIG = Object.freeze({
+      ga4MeasurementId: 'G-X65872TRWH',
+      analyticsDebug: false
+    });
+
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+
+    // Consent Mode v2 defaults. Advertising consent remains denied at launch.
+    gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      wait_for_update: 500
+    });
+
+    gtag('js', new Date());
+    gtag('config', window.LTC_CONFIG.ga4MeasurementId, {
+      send_page_view: false
+    });
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X65872TRWH"></script>
   <title>Let Them Cook | Recipes That Fit Your Kitchen</title>
   <meta name="description" content="Let Them Cook uses what you have at home, your dietary needs, tastes, time, skill and appliances to suggest meals that make sense for tonight.">
   <meta name="keywords" content="Let Them Cook, personalised recipes, pantry recipes, dinner ideas, meal planner, food waste, AI cooking app, recipes from ingredients">
@@ -91,7 +119,7 @@
         "name": "Let Them Cook | Recipes That Fit Your Kitchen",
         "description": "Let Them Cook uses what you have at home, your dietary needs, tastes, time, skill and appliances to suggest meals that make sense for tonight.",
         "inLanguage": "en",
-        "dateModified": "2026-08-03",
+        "dateModified": "2026-08-04",
         "isPartOf": { "@id": "https://www.letthemcookapp.com/#website" },
         "about": { "@id": "https://www.letthemcookapp.com/#app" },
         "mainEntity": { "@id": "https://www.letthemcookapp.com/#app" }
@@ -159,6 +187,7 @@
         <span></span>
       </button>
       <div class="nav__panel" id="nav-panel">
+        <a href="#dinner-finder">Dinner finder</a>
         <a href="#pantry">Your kitchen</a>
         <a href="#recipes">Recommendations</a>
         <a href="#planner">Meal planner</a>
@@ -166,18 +195,265 @@
         <a href="#faq">FAQ</a>
         <a href="https://www.letthemcookapp.com/blog/">Blog</a>
       </div>
-      <a class="nav__cta" href="https://www.letthemcookapp.com/waitlist/">Join early access</a>
+      <a class="nav__cta" href="#dinner-finder">Try dinner finder</a>
     </nav>
   </header>
 
   <main id="main">
+    <section class="dinner-finder" id="dinner-finder" aria-labelledby="dinner-finder-title">
+      <div class="dinner-finder__background" aria-hidden="true"></div>
+
+      <div class="shell dinner-finder__layout">
+        <div class="dinner-finder__primary">
+          <div class="dinner-finder__intro reveal-on-load">
+            <p class="dinner-finder__eyebrow">Try Let Them Cook</p>
+            <h1 id="dinner-finder-title">Your fridge already has dinner.</h1>
+            <p class="dinner-finder__lead">Add a few ingredients and get 3 realistic dinners you can make tonight.</p>
+          </div>
+
+          <form class="dinner-form reveal-on-load reveal-delay-1" id="dinner-finder-form" novalidate>
+          <div class="dinner-form__field dinner-form__field--full">
+            <label for="dinner-ingredient-input">What ingredients do you have?</label>
+            <div
+              class="dinner-chip-input"
+              id="dinner-chip-input"
+              role="group"
+              aria-describedby="dinner-ingredients-help dinner-ingredients-error"
+            >
+              <div class="dinner-chip-input__chips" id="dinner-ingredient-chips"></div>
+              <input
+                id="dinner-ingredient-input"
+                type="text"
+                autocomplete="off"
+                maxlength="80"
+                placeholder="Add an ingredient"
+              >
+            </div>
+            <input id="dinner-ingredients" name="ingredients" type="hidden">
+            <p id="dinner-ingredients-help" class="dinner-form__help">Add 4-10 ingredients. Use commas or press Enter.</p>
+            <p id="dinner-ingredients-error" class="dinner-form__error" role="alert" hidden></p>
+          </div>
+
+          <div class="dinner-form__grid">
+            <div class="dinner-form__field">
+              <label for="dinner-must-use">Use this ingredient first <span>(optional)</span></label>
+              <select id="dinner-must-use" name="mustUse">
+                <option value="">Choose an ingredient</option>
+              </select>
+            </div>
+
+            <div class="dinner-form__field">
+              <label for="dinner-time">Maximum cooking time</label>
+              <select id="dinner-time" name="timeLimit">
+                <option value="15">15 minutes</option>
+                <option value="20" selected>20 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="45">45 minutes</option>
+              </select>
+            </div>
+
+            <div class="dinner-form__field">
+              <label for="dinner-diet">Dietary preference</label>
+              <select id="dinner-diet" name="diet">
+                <option value="no-preference" selected>No preference</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+              </select>
+            </div>
+
+            <div class="dinner-form__field">
+              <label for="dinner-appliance">Appliance</label>
+              <select id="dinner-appliance" name="appliance">
+                <option value="any" selected>Any</option>
+                <option value="stovetop">Stovetop</option>
+                <option value="oven">Oven</option>
+                <option value="air-fryer">Air fryer</option>
+                <option value="microwave">Microwave</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="dinner-form__actions">
+            <button class="btn-pill dinner-form__submit" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.4 4.1L17.5 8.5l-4.1 1.4L12 14l-1.4-4.1L6.5 8.5l4.1-1.4L12 3Zm6.5 10 1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1 1-2.8ZM5 14l.8 2.2L8 17l-2.2.8L5 20l-.8-2.2L2 17l2.2-.8L5 14Z"/></svg>
+              <span>Find my 3 dinners</span>
+            </button>
+            <button class="dinner-form__reset" id="dinner-finder-reset" type="button" hidden>Start again</button>
+            <p class="dinner-form__annotation" aria-hidden="true">Takes less than 10 seconds!</p>
+          </div>
+
+            <p class="dinner-form__disclaimer"><strong>Demo preview.</strong> This finder uses a curated set of flexible dinner templates. The full app will personalise ideas using your saved kitchen and preferences. Always check ingredients, allergies, freshness and cooking safety.</p>
+          </form>
+
+          <div class="dinner-benefits" aria-label="Dinner finder benefits">
+            <article>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/></svg>
+              <div><h3>Send to someone</h3><p>Send the three options and choose together.</p></div>
+            </article>
+            <article>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg>
+              <div><h3>Save for later</h3><p>Save useful ideas in this browser.</p></div>
+            </article>
+            <article>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C10 4 5 9 5 15c0 2 1 4 3 5 1-6 5-10 12-12M8 20c4 0 9-3 11-8"/></svg>
+              <div><h3>Reduce waste</h3><p>Prioritise ingredients you want to use first.</p></div>
+            </article>
+          </div>
+        </div>
+
+        <div class="dinner-finder__secondary">
+          <div class="dinner-results reveal-on-load reveal-delay-2" id="dinner-results" aria-live="polite" aria-busy="false">
+          <div class="dinner-results__header">
+            <p class="dinner-results__eyebrow" id="dinner-results-context">Examples</p>
+            <h2>Here are 3 dinner ideas for you</h2>
+          </div>
+
+          <div class="dinner-results__grid" id="dinner-results-grid">
+            <article class="dinner-card dinner-card--make-now dinner-card--example" aria-label="Example make it now dinner">
+              <div class="dinner-card__label">
+                <span class="dinner-card__number">1</span>
+                <div><strong>Make it now</strong><span>No shopping needed</span></div>
+                <span class="dinner-card__example-tag">Example</span>
+              </div>
+              <picture class="dinner-card__image">
+                <source srcset="/assets/dinners/dinner-make-now.avif" type="image/avif">
+                <source srcset="/assets/dinners/dinner-make-now.webp" type="image/webp">
+                <img src="/assets/dinners/dinner-make-now.jpg" alt="Garlic chicken and spinach rice example" width="768" height="576">
+              </picture>
+              <div class="dinner-card__body">
+                <h3>Garlic chicken and spinach rice</h3>
+                <div class="dinner-card__meta"><span>20 min</span><span>2 servings</span></div>
+                <p class="dinner-card__description">A comforting one-pan dinner with chicken, garlic and spinach.</p>
+                <p class="dinner-card__status">Uses what you have</p>
+                <div class="dinner-card__method">
+                  <h4>Quick method</h4>
+                  <ol>
+                    <li>Cook the chicken with garlic until browned and cooked through.</li>
+                    <li>Add cooked rice and spinach, then stir until the spinach wilts.</li>
+                    <li>Season to taste and serve while hot.</li>
+                  </ol>
+                </div>
+                <div class="dinner-card__actions">
+                  <button class="dinner-card__save" type="button" aria-label="Save example dinner" disabled>Save</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="dinner-card dinner-card--rescue-first dinner-card--example" aria-label="Example rescue this first dinner">
+              <div class="dinner-card__label">
+                <span class="dinner-card__number">2</span>
+                <div><strong>Rescue this first</strong><span>Use spinach first</span></div>
+                <span class="dinner-card__example-tag">Example</span>
+              </div>
+              <picture class="dinner-card__image">
+                <source srcset="/assets/dinners/dinner-rescue-first.avif" type="image/avif">
+                <source srcset="/assets/dinners/dinner-rescue-first.webp" type="image/webp">
+                <img src="/assets/dinners/dinner-rescue-first.jpg" alt="Spinach and egg soft scramble example" width="768" height="576">
+              </picture>
+              <div class="dinner-card__body">
+                <h3>Spinach and egg soft scramble</h3>
+                <div class="dinner-card__meta"><span>15 min</span><span>2 servings</span></div>
+                <p class="dinner-card__description">A quick dinner that makes good use of fresh spinach.</p>
+                <p class="dinner-card__status">Use spinach first</p>
+                <div class="dinner-card__method">
+                  <h4>Quick method</h4>
+                  <ol>
+                    <li>Cook the spinach in a pan until just wilted.</li>
+                    <li>Add beaten eggs and stir gently over low heat.</li>
+                    <li>Cook until the eggs are set, then season and serve.</li>
+                  </ol>
+                </div>
+                <div class="dinner-card__actions">
+                  <button class="dinner-card__save" type="button" aria-label="Save example dinner" disabled>Save</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="dinner-card dinner-card--one-item-upgrade dinner-card--example" aria-label="Example one-item upgrade dinner">
+              <div class="dinner-card__label">
+                <span class="dinner-card__number">3</span>
+                <div><strong>One-item upgrade</strong><span>Add 1 ingredient</span></div>
+                <span class="dinner-card__example-tag">Example</span>
+              </div>
+              <picture class="dinner-card__image">
+                <source srcset="/assets/dinners/dinner-one-item-upgrade.avif" type="image/avif">
+                <source srcset="/assets/dinners/dinner-one-item-upgrade.webp" type="image/webp">
+                <img src="/assets/dinners/dinner-one-item-upgrade.jpg" alt="Chicken fried rice example" width="768" height="576">
+              </picture>
+              <div class="dinner-card__body">
+                <h3>Chicken fried rice</h3>
+                <div class="dinner-card__meta"><span>20 min</span><span>2 servings</span></div>
+                <p class="dinner-card__description">A familiar fried rice made better with one useful extra.</p>
+                <p class="dinner-card__status">Add spring onion</p>
+                <div class="dinner-card__method">
+                  <h4>Quick method</h4>
+                  <ol>
+                    <li>Cook the chicken fully, then set it aside.</li>
+                    <li>Scramble the egg, add rice and chicken, and stir-fry until hot.</li>
+                    <li>Add spring onion or soy sauce if available, then serve.</li>
+                  </ol>
+                </div>
+                <div class="dinner-card__actions">
+                  <button class="dinner-card__save" type="button" aria-label="Save example dinner" disabled>Save</button>
+                </div>
+              </div>
+            </article>
+          </div>
+          </div>
+
+          <div class="dinner-decision reveal-on-load reveal-delay-2">
+          <section class="dinner-share" aria-labelledby="dinner-share-title">
+            <div class="dinner-share__copy">
+              <p class="dinner-share__eyebrow">Choose together</p>
+              <h3 id="dinner-share-title">Can&rsquo;t decide? Ask someone!</h3>
+              <p>Share these options and let them choose.</p>
+            </div>
+            <div class="dinner-share__actions">
+              <button type="button" data-dinner-share="whatsapp" disabled>WhatsApp</button>
+              <button type="button" data-dinner-share="native" disabled>Share</button>
+              <button type="button" data-dinner-share="copy" disabled>Copy link</button>
+              <button type="button" data-dinner-share="more" disabled>More</button>
+            </div>
+            <p class="dinner-share__status" id="share-dinner-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <aside class="dinner-vote" aria-labelledby="dinner-vote-title">
+            <p class="dinner-vote__label">Voting preview</p>
+            <div class="dinner-vote__phone">
+              <div class="dinner-vote__speaker" aria-hidden="true"></div>
+              <div class="dinner-vote__brand">
+                <img src="https://www.letthemcookapp.com/assets/ltc-logo.png" alt="" width="22" height="22">
+                <h3 id="dinner-vote-title">Help me choose dinner?</h3>
+              </div>
+              <p>Pick your favourite:</p>
+              <div class="dinner-vote__choices" id="dinner-vote-choices">
+                <div><img src="/assets/dinners/dinner-make-now.jpg" alt="" width="96" height="72"><span>Garlic chicken rice</span><i aria-hidden="true"></i></div>
+                <div><img src="/assets/dinners/dinner-rescue-first.jpg" alt="" width="96" height="72"><span>Spinach egg scramble</span><i aria-hidden="true"></i></div>
+                <div><img src="/assets/dinners/dinner-one-item-upgrade.jpg" alt="" width="96" height="72"><span>Chicken fried rice</span><i aria-hidden="true"></i></div>
+              </div>
+            </div>
+          </aside>
+
+          <aside class="dinner-results__cta" id="dinner-results-cta" hidden>
+            <div>
+              <p class="dinner-results__cta-label">Want this every night?</p>
+              <h3>Save your kitchen in Let Them Cook.</h3>
+            </div>
+            <a class="btn-pill" href="/waitlist/" data-track-waitlist="mini_tool_result">Join early access</a>
+          </aside>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__bg" aria-hidden="true"></div>
       <div class="shell hero__grid">
         <div class="hero__copy">
-          <h1 id="hero-title" class="reveal-on-load">Recipes that fit your kitchen.</h1>
+          <h2 id="hero-title" class="reveal-on-load">Recipes that fit your kitchen.</h2>
           <p class="hero__subhead reveal-on-load reveal-delay-1">Tell us what you keep at home and how you like to cook. Let Them Cook uses your pantry, dietary needs, tastes, time and appliances to suggest meals that make sense for tonight.</p>
-          <a class="btn-pill reveal-on-load reveal-delay-2" href="https://www.letthemcookapp.com/waitlist/">Join early access</a>
+          <a class="btn-pill reveal-on-load reveal-delay-2" href="https://www.letthemcookapp.com/waitlist/" data-track-waitlist="mini_tool_intro">Join early access</a>
           <div class="hero__guide-links reveal-on-load reveal-delay-2" aria-label="Cooking guides">
             <a href="https://www.letthemcookapp.com/ai-recipe-generator/">AI recipe generator</a>
             <a href="https://www.letthemcookapp.com/what-can-i-cook-with-what-i-have/">What can I cook with what I have?</a>
@@ -373,7 +649,7 @@
         >
           <label class="sr-only" for="waitlist-email">Email address</label>
           <input class="waitlist-form__input" type="email" id="waitlist-email" name="email" autocomplete="email" placeholder="Your email address" required>
-          <button class="btn-pill waitlist-form__submit" type="submit">Join early access</button>
+          <button class="btn-pill waitlist-form__submit" type="submit" data-track-waitlist="homepage_waitlist">Join early access</button>
           <p class="waitlist-form__legal">We will only use your email for launch updates. See our <a href="https://www.letthemcookapp.com/privacy-policy/">Privacy Policy</a>.</p>
         </form>
 
@@ -462,7 +738,7 @@
         </div>
         <div class="footer-col">
           <h3>Download</h3>
-          <a href="https://www.letthemcookapp.com/waitlist/">Join early access</a>
+          <a href="https://www.letthemcookapp.com/waitlist/" data-track-waitlist="footer">Join early access</a>
         </div>
         <div class="footer-col">
           <h3>Legal</h3>
@@ -482,6 +758,17 @@
       <p class="footer-copy">&copy; <span id="current-year"></span> Let Them Cook. All rights reserved.</p>
     </div>
   </footer>
+
+  <aside class="analytics-consent" id="analytics-consent" aria-labelledby="analytics-consent-title" hidden>
+    <div class="analytics-consent__copy">
+      <h2 id="analytics-consent-title">Your analytics choice</h2>
+      <p>Help us understand which parts of Let Them Cook are useful. Ingredient and email text are never sent to analytics.</p>
+    </div>
+    <div class="analytics-consent__actions">
+      <button class="analytics-consent__button analytics-consent__button--secondary" id="analytics-consent-decline" type="button">Use necessary only</button>
+      <button class="analytics-consent__button" id="analytics-consent-accept" type="button">Accept analytics</button>
+    </div>
+  </aside>
 
   <script src="https://www.letthemcookapp.com/script.js"></script>
 </body>
